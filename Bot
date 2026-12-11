@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Glitch Drop • Premium Cases</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Подключаем красивый шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0c10;
+            --bg-panel: #15171e;
+            --bg-card: #1f2229;
+            --text-main: #ffffff;
+            --text-muted: #8b8e99;
+            --accent: #6366f1; /* Индиго / Фиолетово-синий */
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --gl-color: #38bdf8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: #000; 
+            color: var(--text-main); 
+            display: flex; justify-content: center; height: 100vh; overflow: hidden; 
+        }
+        
+        .app-container { 
+            width: 100%; max-width: 480px; height: 100%; 
+            background: radial-gradient(circle at 50% 0%, #1a1c29 0%, var(--bg-dark) 60%);
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+
+        /* --- Анимация клика --- */
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transform: scale(0); animation: ripple-anim 0.6s ease-out; pointer-events: none; }
+        @keyframes ripple-anim { to { transform: scale(3); opacity: 0; } }
+        .btn { position: relative; overflow: hidden; transition: transform 0.1s; cursor: pointer;}
+        .btn:active { transform: scale(0.95); }
+
+        /* --- ШАПКА --- */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; z-index: 10; 
+        }
+        
+        .logo-box { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { font-size: 24px; color: #ff4a5a; filter: drop-shadow(0 0 8px rgba(255,74,90,0.4)); }
+        
+        .btn-login {
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            color: white; border: none; padding: 8px 16px; border-radius: 12px; 
+            font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-login.logged-in { background: var(--bg-panel); color: var(--gl-color); box-shadow: none; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+        .balance-pill { 
+            display: flex; align-items: center; 
+            background: rgba(21, 23, 30, 0.8); backdrop-filter: blur(10px);
+            padding: 8px 16px; border-radius: 30px; 
+            border: 1px solid rgba(255,255,255,0.08); 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .balance-pill img { width: 18px; height: 18px; margin-right: 8px; filter: drop-shadow(0 0 5px var(--gl-color)); }
+        .balance-pill span { font-weight: 800; font-size: 15px; }
+        .balance-pill .curr { color: var(--text-muted); font-size: 12px; margin-left: 4px; font-weight: 700;}
+
+        /* --- ГЛАВНЫЙ ЭКРАН --- */
+        main { flex: 1; overflow-y: auto; padding-bottom: 90px; }
+        
+        /* Промо-баннер */
+        .promo-card {
+            margin: 10px 20px 20px 20px; padding: 20px;
+            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            border-radius: 24px; position: relative; overflow: hidden;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .promo-card::before {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 150px; height: 150px;
+            background: #818cf8; filter: blur(60px); opacity: 0.4; border-radius: 50%;
+        }
+        .promo-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 8px; position: relative; z-index: 1; letter-spacing: 0.5px;}
+        .promo-card p { font-size: 12px; color: #c7d2fe; margin-bottom: 16px; position: relative; z-index: 1; line-height: 1.4;}
+        .promo-btn { background: #fff; color: #1e1b4b; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 800; font-size: 13px; position: relative; z-index: 1;}
+
+        .section-title { margin: 0 20px 15px 20px; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px;}
+
+        /* Сетка кейсов */
+        .grid-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
+        
+        .case-item {
+            background: linear-gradient(180deg, var(--bg-card) 0%, #15171e 100%);
+            border-radius: 20px;
+            padding: 12px;
+            display: flex; flex-direction: column; gap: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        
+        /* Красивое 3D-изображение внутри */
+        .case-img-wrap {
+            width: 100%; aspect-ratio: 1; 
+            border-radius: 16px;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        /* Имитация 3D-подарков (градиенты + иконки) */
+        .case-img-wrap i { 
+            font-size: 55px; z-index: 2;
+            filter: drop-shadow(0 15px 10px rgba(0,0,0,0.6));
+            transition: transform 0.3s;
+        }
+        .case-item:hover .case-img-wrap i { transform: translateY(-5px) scale(1.1); }
+        
+        .case-img-wrap::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 70%; height: 20px; background: rgba(255,255,255,0.15); filter: blur(15px); border-radius: 50%;
+        }
+        
+        .bg-ufc { background: radial-gradient(circle at 50% 30%, #3f3f46 0%, #111 100%); }
+        .bg-bear { background: radial-gradient(circle at 50% 30%, #4c1d36 0%, #111 100%); }
+        .bg-frog { background: radial-gradient(circle at 50% 30%, #14532d 0%, #111 100%); }
+        .bg-ginger { background: radial-gradient(circle at 50% 30%, #713f12 0%, #111 100%); }
+
+        .case-price {
+            background: #ffffff; color: #000;
+            padding: 10px 14px; border-radius: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 800; font-size: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .case-price span:first-child { font-size: 11px; text-transform: uppercase; color: #666; font-weight: 800; letter-spacing: 0.5px;}
+        .case-price img { width: 14px; height: 14px; margin-left: 5px; vertical-align: middle;}
+
+        /* --- НИЖНЕЕ МЕНЮ --- */
+        .nav-bar { 
+            position: absolute; bottom: 0; left: 0; width: 100%; 
+            background: rgba(11, 12, 16, 0.85); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; padding: 12px 0 25px 0; 
+            border-top: 1px solid rgba(255,255,255,0.05); z-index: 20; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 10px; gap: 6px; font-weight: 600;}
+        .nav-item.active { color: var(--text-main); }
+        .nav-item i { font-size: 20px; transition: 0.3s;}
+        .nav-item.active i { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+
+        /* --- ЭКРАН ОТКРЫТИЯ --- */
+        .screen { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: var(--bg-dark); z-index: 50; 
+            display: flex; flex-direction: column; 
+            transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); 
+        }
+        .screen.show { transform: translateY(0); }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 20px; }
+        .back-circle { width: 44px; height: 44px; background: var(--bg-panel); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; border: 1px solid rgba(255,255,255,0.05);}
+        .title-text { font-size: 18px; font-weight: 800; }
+
+        .filters { display: flex; gap: 10px; padding: 0 20px; margin-bottom: 20px;}
+        .filter-btn { flex: 1; padding: 12px; background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; color: var(--text-muted); font-weight: 700; font-size: 13px; }
+        .filter-btn.active { background: rgba(99, 102, 241, 0.15); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);}
+
+        /* Корпус рулетки */
+        .roulette-box {
+            position: relative; margin: 10px 20px; height: 140px;
+            background: #0d0e12; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden; display: flex; align-items: center;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.9), 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        /* Лазерный указатель */
+        .pointer {
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+            background: #fff; transform: translateX(-50%); z-index: 10;
+            box-shadow: 0 0 20px 4px var(--accent);
+        }
+        
+        .track { display: flex; align-items: center; position: absolute; left: 0; height: 100%; }
+        
+        /* Плашки в рулетке */
+        .roll-item {
+            width: 100px; height: 100px; margin: 0 5px;
+            background: linear-gradient(180deg, #1c1e26 0%, #111 100%);
+            border-radius: 16px;
+            display: flex; justify-content: center; align-items: center;
+            flex-shrink: 0; border: 1px solid rgba(255,255,255,0.05);
+            font-size: 40px; position: relative;
+        }
+        
+        /* Цвета редкостей */
+        .roll-item.purple { border-top: 3px solid #a78bfa; box-shadow: inset 0 10px 20px rgba(167,139,250,0.1); }
+        .roll-item.purple i { color: #a78bfa; filter: drop-shadow(0 0 10px rgba(167,139,250,0.5)); }
+        .roll-item.blue { border-top: 3px solid #60a5fa; box-shadow: inset 0 10px 20px rgba(96,165,250,0.1); }
+        .roll-item.blue i { color: #60a5fa; filter: drop-shadow(0 0 10px rgba(96,165,250,0.5)); }
+        .roll-item.gold { border-top: 3px solid #fcd34d; box-shadow: inset 0 10px 20px rgba(252,211,77,0.1); }
+        .roll-item.gold i { color: #fcd34d; filter: drop-shadow(0 0 10px rgba(252,211,77,0.5)); }
+
+        /* Панель управления */
+        .controls { padding: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+        .balance-info { text-align: center; font-size: 13px; color: var(--text-muted); font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 6px;}
+        .balance-info img { width: 14px; height: 14px; }
+        
+        .btn-main { 
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            color: white; border: none; padding: 18px; border-radius: 16px; 
+            font-size: 16px; font-weight: 800; cursor: pointer; 
+            box-shadow: 0 8px 25px var(--accent-glow);
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .btn-main:disabled { background: var(--bg-panel); color: var(--text-muted); box-shadow: none; }
+        
+        .btn-demo { 
+            background: transparent; color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); 
+            padding: 16px; border-radius: 16px; font-size: 15px; font-weight: 700; 
+        }
+
+        .tabs-bottom { display: flex; gap: 10px; margin-top: 10px;}
+        .tab-b { flex: 1; padding: 14px; background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; color: var(--text-muted); font-size: 14px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 8px;}
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- ШАПКА -->
+    <header>
+        <div class="logo-box">
+            <div class="logo-icon"><i class="fa-solid fa-mask"></i></div>
+            <button class="btn btn-login" id="loginBtn" onclick="handleLoginClick(event)">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Войти
+            </button>
+        </div>
+        
+        <!-- Кнопка баланса (нажмите для теста, начислит 500 GL) -->
+        <div class="balance-pill btn" onclick="addTestBalance(event)">
+            <img src="crystal.png" alt="GL" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2665/2665167.png'">
+            <span id="gl-balance">0</span>
+            <span class="curr">GL</span>
+        </div>
+    </header>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <main>
+        <!-- Промо -->
+        <div class="promo-card btn" onclick="showRipple(event, this)">
+            <h2>Снежный бонус</h2>
+            <p>Забери +15% к балансу по промокоду GLITCH уже сегодня!</p>
+            <button class="promo-btn">Забрать</button>
+        </div>
+
+        <div class="section-title">
+            <i class="fa-solid fa-gem" style="color: var(--gl-color); filter: drop-shadow(0 0 5px var(--gl-color));"></i> Премиум кейсы
+        </div>
+
+        <div class="grid-cases">
+            <!-- Кейс 1 -->
+            <div class="case-item btn" onclick="openCaseScreen('UFC Legend', 50, event)">
+                <div class="case-img-wrap bg-ufc">
+                    <i class="fa-solid fa-hand-fist" style="color: #fca5a5;"></i>
+                </div>
+                <div class="case-price">
+                    <span>Case</span>
+                    <div>50 <img src="crystal.png" onerror="this.style.display='none'"></div>
+                </div>
+            </div>
+            
+            <!-- Кейс 2 -->
+            <div class="case-item btn" onclick="openCaseScreen('Pink Bear', 250, event)">
+                <div class="case-img-wrap bg-bear">
+                    <i class="fa-solid fa-heart" style="color: #f472b6;"></i>
+                </div>
+                <div class="case-price">
+                    <span>Case</span>
+                    <div>250 <img src="crystal.png" onerror="this.style.display='none'"></div>
+                </div>
+            </div>
+
+            <!-- Кейс 3 -->
+            <div class="case-item btn" onclick="openCaseScreen('Frog Prince', 500, event)">
+                <div class="case-img-wrap bg-frog">
+                    <i class="fa-solid fa-crown" style="color: #4ade80;"></i>
+                </div>
+                <div class="case-price">
+                    <span>Case</span>
+                    <div>500 <img src="crystal.png" onerror="this.style.display='none'"></div>
+                </div>
+            </div>
+
+            <!-- Кейс 4 -->
+            <div class="case-item btn" onclick="openCaseScreen('Gingerbread', 1500, event)">
+                <div class="case-img-wrap bg-ginger">
+                    <i class="fa-solid fa-cookie-bite" style="color: #fbbf24;"></i>
+                </div>
+                <div class="case-price">
+                    <span>Case</span>
+                    <div>1500 <img src="crystal.png" onerror="this.style.display='none'"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- НИЖНЕЕ МЕНЮ -->
+    <nav class="nav-bar">
+        <div class="nav-item"><i class="fa-solid fa-ticket"></i><span>Пропуск</span></div>
+        <div class="nav-item active"><i class="fa-solid fa-cube"></i><span>Кейсы</span></div>
+        <div class="nav-item"><i class="fa-solid fa-user-group"></i><span>Друзья</span></div>
+        <div class="nav-item"><i class="fa-solid fa-briefcase"></i><span>Инвентарь</span></div>
+    </nav>
+
+    <!-- ЭКРАН ОТКРЫТИЯ КЕЙСА -->
+    <div class="screen" id="case-screen">
+        <div class="top-bar">
+            <div class="back-circle btn" onclick="closeCaseScreen(event)">
+                <i class="fa-solid fa-arrow-left"></i>
+            </div>
+            <div class="title-text" id="case-title-display">Название кейса</div>
+            <div style="width: 44px;"></div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active">Обычный</button>
+            <button class="filter-btn">Редкий</button>
+            <button class="filter-btn">Топ</button>
+        </div>
+
+        <!-- Рулетка -->
+        <div class="roulette-box">
+            <div class="pointer"></div>
+            <div class="track" id="roulette-track"></div>
+        </div>
+
+        <div class="controls">
+            <div class="balance-info">
+                Баланс: <span id="modal-balance">0</span> из <span id="required-balance">0</span> 
+                <img src="crystal.png" onerror="this.style.display='none'">
+            </div>
+            
+            <button class="btn-main btn" id="start-open-btn" onclick="startSpin(event)">
+                Открыть кейс
+            </button>
+            <button class="btn-demo btn" onclick="startSpin(event)">
+                Демо-режим
+            </button>
+
+            <div class="tabs-bottom">
+                <div class="tab-b btn"><i class="fa-solid fa-list"></i> Содержимое</div>
+                <div class="tab-b btn"><i class="fa-solid fa-box-open"></i> Инвентарь</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- КОНФИГУРАЦИЯ ---
+    const BOT_URL = "https://t.me/GlitchDroperBot";
+    // Если у вас развернут Python сервер - вставьте сюда ссылку на него (например с Render.com)
+    // const API_URL = "https://your-python-server.onrender.com/api/auth"; 
+    const API_URL = "http://localhost:5000/api/auth"; 
+
+    let userBalance = 0;
+    let currentCasePrice = 0;
+    let isSpinning = false;
+    let isLoggedIn = false;
+
+    // Подарки (иконки и цвета)
+    const gifts = [
+        { name: 'Мишка', icon: 'fa-solid fa-heart', rarity: 'purple' }, 
+        { name: 'Кристалл', icon: 'fa-solid fa-gem', rarity: 'blue' },
+        { name: 'Звезда', icon: 'fa-solid fa-star', rarity: 'gold' },
+        { name: 'Коробка', icon: 'fa-solid fa-gift', rarity: 'blue' }, 
+        { name: 'Роза', icon: 'fa-solid fa-fan', rarity: 'purple' },
+        { name: 'Кубок', icon: 'fa-solid fa-trophy', rarity: 'gold' },
+    ];
+
+    const tg = window.Telegram.WebApp;
+    if (tg) tg.expand();
+
+    // --- ЭФФЕКТ НАЖАТИЯ ---
+    function showRipple(event, element) {
+        const rect = element.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        
+        element.appendChild(ripple);
+        setTimeout(() => { ripple.remove(); }, 600);
+    }
+
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function(e) { showRipple(e, this); });
+    });
+
+    // --- ЛОГИКА АВТОРИЗАЦИИ (ИСПРАВЛЕНА) ---
+    window.onload = () => {
+        // Если открыто внутри Telegram - сразу авторизуем
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            performAuth(tg.initDataUnsafe.user);
+        }
+    };
+
+    function handleLoginClick(e) {
+        e.stopPropagation();
+        if (isLoggedIn) return; 
+        
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            // Если мы в ТГ
+            performAuth(tg.initDataUnsafe.user);
+        } else {
+            // Если мы в браузере, показываем алерт с предложением перейти
+            if (confirm("Вы открыли приложение вне Telegram. Перейти в бота для входа?")) {
+                window.open(BOT_URL, '_blank');
+            }
+        }
+    }
+
+    async function performAuth(user) {
+        // Визуально показываем, что идет загрузка
+        const btn = document.getElementById('loginBtn');
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Вход...`;
+
+        try {
+            // Пытаемся связаться с сервером Python
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: user.id, username: user.username || user.first_name })
+            });
+            const data = await response.json();
+            
+            userBalance = data.balance;
+            isLoggedIn = true;
+            
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> ${user.username || 'Профиль'}`;
+            btn.classList.add('logged-in');
+            
+            updateBalanceUI();
+        } catch (error) {
+            console.error("Сервер Python не отвечает:", error);
+            // Если сервера нет (например, локальный тест) - делаем вид что вошли
+            isLoggedIn = true;
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> Вы вошли`;
+            btn.classList.add('logged-in');
+            updateBalanceUI();
+        }
+    }
+
+    function updateBalanceUI() {
+        document.getElementById('gl-balance').innerText = userBalance;
+        document.getElementById('modal-balance').innerText = userBalance;
+    }
+
+    // --- ФУНКЦИЯ ДЛЯ ТЕСТА (Начисление баланса) ---
+    function addTestBalance(e) {
+        e.stopPropagation();
+        if (!isLoggedIn) {
+            alert("Сначала нажмите 'Войти'!");
+            return;
+        }
+        userBalance += 500;
+        updateBalanceUI();
+        // Анимация монетки
+        const pill = document.querySelector('.balance-pill');
+        pill.style.transform = 'scale(1.1)';
+        setTimeout(() => pill.style.transform = 'scale(1)', 200);
+    }
+
+    // --- УПРАВЛЕНИЕ РУЛЕТКОЙ ---
+    function openCaseScreen(caseName, price, e) {
+        if (isSpinning) return;
+        if (!isLoggedIn) { alert("Сначала войдите в аккаунт (кнопка сверху)!"); return; }
+        
+        document.getElementById('case-title-display').innerText = caseName;
+        document.getElementById('required-balance').innerText = price;
+        currentCasePrice = price;
+        
+        const track = document.getElementById('roulette-track');
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0)';
+        track.innerHTML = '';
+        
+        // Заполняем рулетку
+        for (let i = 0; i < 50; i++) {
+            const item = gifts[Math.floor(Math.random() * gifts.length)];
+            const div = document.createElement('div');
+            div.className = `roll-item ${item.rarity}`;
+            div.innerHTML = `<i class="${item.icon}"></i>`; 
+            track.appendChild(div);
+        }
+
+        document.getElementById('case-screen').classList.add('show');
+        updateBalanceUI();
+    }
+
+    function closeCaseScreen(e) {
+        if (isSpinning) return;
+        document.getElementById('case-screen').classList.remove('show');
+    }
+
+    function startSpin(e) {
+        if (userBalance < currentCasePrice && currentCasePrice > 0) {
+            alert("Недостаточно средств! Нажмите на баланс сверху, чтобы начислить тестовые GL."); 
+            return;
+        }
+        if (isSpinning) return;
+        
+        // Списание баланса
+        if (currentCasePrice > 0) {
+            userBalance -= currentCasePrice;
+            updateBalanceUI();
+        }
+
+        isSpinning = true;
+        const btn = document.getElementById('start-open-btn');
+        const demoBtn = document.querySelector('.btn-demo');
+        btn.disabled = true; demoBtn.disabled = true;
+        btn.innerHTML = 'Крутим... <i class="fa-solid fa-spinner fa-spin"></i>';
+
+        const track = document.getElementById('roulette-track');
+        const itemWidth = 110; // Ширина + отступы
+        const winningIndex = Math.floor(Math.random() * 10) + 30; 
+        const containerWidth = track.parentElement.clientWidth;
+        const offset = (winningIndex * itemWidth) - (containerWidth / 2) + (itemWidth / 2);
+
+        // Запуск анимации
+        track.style.transition = 'transform 4.5s cubic-bezier(0.15, 0.85, 0.15, 1)';
+        track.style.transform = `translateX(-${offset}px)`;
+
+        setTimeout(() => {
+            isSpinning = false;
+            btn.disabled = false; demoBtn.disabled = false;
+            btn.innerHTML = 'Открыть кейс';
+            
+            const winItem = gifts[Math.floor(Math.random() * gifts.length)];
+            setTimeout(() => {
+                alert(`🎉 Вы выиграли: ${winItem.name}!`);
+                closeCaseScreen();
+            }, 300);
+        }, 4600);
+    }
+</script>
+</body>
+</html>
